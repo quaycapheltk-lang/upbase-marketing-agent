@@ -3,11 +3,7 @@
 > Tài liệu tổng hợp toàn bộ quá trình thiết kế, thu thập và kiểm định dữ liệu, xây dựng bộ đánh giá, huấn luyện và thử nghiệm thực tế cho **TheChaos — Mô hình "khí quyển" (Atmosphere Model)**. Mọi mốc thời gian, quyết định kiến trúc và số liệu bên dưới đều được đối chiếu trực tiếp từ log huấn luyện và tệp báo cáo JSON của dự án.
 
 - **Tên dự án:** **TheChaos** — **Mô hình "khí quyển" (Atmosphere Model)** dự đoán khí quyển phản ứng và thái độ tự nhiên của cộng đồng người xem YouTube Việt Nam trước khi đăng nội dung
-- **Chủ dự án:** Tuấn Kiệt
-- **Đội ngũ tham gia:**
-  - **Doctor:** Thiết kế bài toán, kiến trúc huấn luyện, đánh giá mô hình, gỡ lỗi VRAM/Colab.
-  - **Doctor - Data:** Nghiên cứu nguồn, cào dữ liệu, kiểm định chất lượng 2 tầng (CPU-only), kiểm toán độ nhiễu bộ đánh giá, phát hành *Provenance Card* và *Phiếu Bàn Giao*.
-  - **Echidna:** Phản biện độc lập số liệu Vòng 3, châm ngòi cho cuộc kiểm toán độ nhiễu và bước nhảy sang bộ đo **Eval v2**.
+- **Tác giả / Chủ dự án:** Tuấn Kiệt
 - **Thời điểm khởi tạo:** `15/12/2026 12:47` (giờ Việt Nam, `UTC+7`)
 - **Mốc cập nhật hồ sơ này:** `17/12/2026 00:20` (giờ Việt Nam) — **Hoàn tất huấn luyện, kiểm định Eval v2, 2 phép thử mù thực chiến và đóng gói phát hành `Qwen3.5-9B (v5)`**, sẵn sàng tích hợp vào hệ thống đăng bài tự cải tiến.
 
@@ -24,7 +20,7 @@
 7. [Tiến hóa của Mô hình qua 4 phiên huấn luyện](#7-tiến-hóa-của-mô-hình-qua-4-phiên-huấn-luyện)
 8. [Phép thử mù thực chiến (`EGPLBoSakkY`) & Trần trí tuệ của 1.7B](#8-phép-thử-mù-thực-chiến-egplbosakky--trần-trí-tuệ-của-17b)
 9. [Nhật ký Thử sai — 7 Vấp ngã lớn & Bài học rút ra](#9-nhật-ký-thử-sai--7-vấp-ngã-lớn--bài-học-rút-ra)
-10. [Sổ tay Bàn giao cho các Model / Agent về sau](#10-sổ-tay-bàn-giao-cho-các-model--agent-về-sau)
+10. [Sổ tay Bàn giao & Tích hợp Hệ thống Tự cải tiến](#10-sổ-tay-bàn-giao--tích-hợp-hệ-thống-tự-cải-tiến)
 
 ---
 
@@ -75,8 +71,8 @@ Mọi mô hình làm việc tiếp theo **tuyệt đối không được vi ph�
    - Không bao giờ thay đổi ranh giới `114 / 8 / 9` kênh đã khóa trong `LOCKED_CHANNEL_SPLITS.json` (Vault B = 9 kênh ẩn).
    - Mọi so sánh mô hình về sau phải chấm trên đúng tệp đề đóng băng `/home/tuankiet/OpenBot/Shared/thechaos/reports/FROZEN_EVAL_V2_BENCHMARK.json` (`q65_train_only = 161.738,0`).
 4. **An toàn ổ rời `vfat` (FAT32):** Kho `/run/media/tuankiet/DATA/TheChaos/` là phân vùng FAT32 — chỉ dùng tên file không dấu `[a-zA-Z0-9_-]`, không tạo symlink, không tạo file đơn lẻ `> 3,5 GB`.
-5. **Quy trình bàn giao Doctor - Data:** Mọi tập dữ liệu mới đều phải đi qua kiểm định CPU-only, có *Phiếu Bàn Giao* và khớp mã băm `SHA-256` trước khi đưa vào train.
-6. **Phối hợp GPU local:** Trước khi đụng GPU RTX 4060 trên máy, phải kiểm tra `nvidia-smi`, cổng `8098` và cơ chế khóa `flock` của các bot khác (Uroboros Eis lúc 23:00, Thẩm định cộng đồng lúc 8h/14h/22h).
+5. **Quy trình kiểm định dữ liệu 2 tầng:** Mọi tập dữ liệu mới đều phải đi qua kiểm định CPU-only, có *Phiếu Bàn Giao* và khớp mã băm `SHA-256` trước khi đưa vào train.
+6. **An toàn tài nguyên GPU local:** Trước khi chạy tác vụ nặng trên RTX 4060 8 GB, luôn kiểm tra `nvidia-smi` để tránh xung đột VRAM với các tiến trình đang chạy trên máy.
 
 ---
 
@@ -90,7 +86,7 @@ Mọi mô hình làm việc tiếp theo **tuyệt đối không được vi ph�
 ### 3.2 Bản đồ hai thư mục chính
 
 ```text
-/home/tuankiet/OpenBot/Shared/thechaos/           # Kho thiết kế, code, báo cáo (chia sẻ giữa các agent)
+/home/tuankiet/OpenBot/Shared/thechaos/           # Kho thiết kế, code, báo cáo dự án
 ├── PROJECT_CHRONICLE.md                          # [TÀI LIỆU NÀY] Hồ sơ đồ án tổng hợp
 ├── PLAN.md                                       # Bản kế hoạch mở màn (15/12 13:01)
 ├── SPEC-THECHAOS.md                              # Quy chuẩn chất lượng, 12 nhóm kênh, 6 quy tắc vàng
@@ -123,7 +119,7 @@ Mọi mô hình làm việc tiếp theo **tuyệt đối không được vi ph�
     ├── BATCH1_AUDIT_REPORT.md / BATCH1_HANDOFF.md / BATCH1_HANDOFF_V2.md
     ├── BATCH2_HANDOFF_V4.md / BATCH2_HANDOFF_V5.md
     ├── eval_lfm3_r1_1600.json / eval_lfm3_r2_v3_6000.json / eval_lfm3_r3_v4.json
-    ├── EVAL_AUDIT_REPORT.md                      # Báo cáo kiểm toán 6 nguồn nhiễu Eval v1 (Doctor - Data)
+    ├── EVAL_AUDIT_REPORT.md                      # Báo cáo kiểm toán 6 nguồn nhiễu Eval v1
     ├── FROZEN_EVAL_V2_BENCHMARK.json             # [ĐÓNG BĂNG] 108 video + 24 cặp Vault C + q65=161.738
     └── eval_v2_fair_comparison_r1_r3.json        # Bảng chấm công bằng Eval v2 (Base vs R1 vs R3)
 
@@ -149,17 +145,17 @@ Toàn bộ quá trình từ lúc nảy ra ý tưởng tới khi chạy bản `Qw
 flowchart TD
     T0["15/12 12:47 — Nảy ý tưởng TheChaos & lên PLAN.md"] --> T1["15:04–15:14 — Lô thử 20 video (5 kênh, 436 cmt)"]
     T1 --> T2["17:07–17:49 — SPEC v1.0, 145->135 kênh, Pilot 39 video"]
-    T2 -->|Doctor-Data CHẶN: lặp VTT 98,7%| T3["17:53–18:52 — Kéo Đợt 1 (738 raw) -> dựng v1 (8.907 mẫu)"]
-    T3 -->|Doctor-Data TẠM CHẶN: thiếu silence/thread| T4["19:04–19:14 — Khóa Vault A (64 video) & dựng v2 (9.403 mẫu)"]
+    T2 -->|Cổng kiểm định CHẶN: lặp VTT 98,7%| T3["17:53–18:52 — Kéo Đợt 1 (738 raw) -> dựng v1 (8.907 mẫu)"]
+    T3 -->|Cổng kiểm định TẠM CHẶN: thiếu silence/thread| T4["19:04–19:14 — Khóa Vault A (64 video) & dựng v2 (9.403 mẫu)"]
     T4 --> R1["19:15–19:46 — Train LFM3 R1 (1.600 mẫu) & Eval v1: 51,23%"]
     R1 --> T5["19:48–19:51 — Dựng v3 (8.985 mẫu) + thêm header_weight=3.0"]
     T5 --> R2["20:24–21:35 — Train LFM3 R2 (6.000 mẫu) & Eval v1: 52,14%"]
     R2 -->|Lộ lỗi shortcut thẻ MỞ ĐẦU: Vault C tụt 33,3%| T6["22:24–22:57 — Kéo Đợt 2 (1.655 raw) -> dựng v4 (9.237 mẫu)"]
     T6 --> R3["22:58–00:29 — Train LFM3 R3 (8.173 mẫu) & Eval v1: 52,31%"]
-    R3 --> AUD["16/12 00:40–00:50 — Echidna phản biện -> Doctor-Data kiểm toán Eval v1"]
+    R3 --> AUD["16/12 00:40–00:50 — Phản biện kết quả -> kiểm toán độ nhiễu Eval v1"]
     AUD -->|Dừng sớm phiên 9B v4| EV2["00:56–01:21 — Xây Eval v2 đóng băng & chấm lại Base vs R1 vs R3"]
     EV2 --> BLIND["01:25–01:28 — Thử mù EGPLBoSakkY -> Lộ trần 1.7B & lệch nóng v4"]
-    BLIND --> V5["01:33–01:39 — Doctor-Data dựng tập sạch v5 (9.351 mẫu, nhãn v2)"]
+    BLIND --> V5["01:33–01:39 — Dựng tập dữ liệu sạch v5 (9.351 mẫu, nhãn v2)"]
     V5 --> OOM["01:45–01:50 — Chạy Qwen3.5-9B T4 -> OOM do ép FP32"]
     OOM -->|Vá VRAM: 15GB+ -> 8,37GB| Q9B["02:03–hiện tại — Qwen3.5-9B v5 đang chạy êm trên Colab T4 (step 50/519)"]
 ```
@@ -198,7 +194,7 @@ Danh sách kênh được duyệt qua 2 giai đoạn từ `145` kênh xuống c�
 Sau 3 vòng huấn luyện `LFM3-1.7B`, điểm tổng hợp (`Composite`) trên `eval_thechaos.py` (Eval v1) gần như giậm chân tại chỗ:
 - **R1:** `51,23%` (`N=45`) → **R2:** `52,14%` (`N=60`) → **R3:** `52,31%` (`N=60`), chỉ nhích **`+1,08` điểm**.
 
-Nhìn bảng điểm phẳng lỳ này, chủ dự án thấy nghi ngờ giống đoán bừa và **Echidna** gửi câu hỏi phản biện trực tiếp sang Doctor; ngay sau đó **Doctor - Data** chạy kiểm toán độc lập trên CPU ([EVAL_AUDIT_REPORT.md](file:///home/tuankiet/OpenBot/Shared/thechaos/reports/EVAL_AUDIT_REPORT.md)) và phanh phui **6 nguồn nhiễu chí mạng** trong Eval v1:
+Nhìn bảng điểm phẳng lỳ này, quá trình phản biện độc lập đặt nghi vấn mô hình đang dao động gần mức đoán bừa; ngay sau đó đợt kiểm toán bộ đo trên CPU ([EVAL_AUDIT_REPORT.md](file:///home/tuankiet/OpenBot/Shared/thechaos/reports/EVAL_AUDIT_REPORT.md)) đã phanh phui **6 nguồn nhiễu chí mạng** trong Eval v1:
 1. **Đo phân loại 4 nhãn bằng lấy mẫu ngẫu nhiên `K=10` (`T=0.85`):** Khiến `15/60` video (`25%`) bị hòa phiếu và phá hòa cứng theo thứ tự chữ cái (`nguoi > thuong > tranh_cai > viral`). Chỉ đổi hạt giống ngẫu nhiên trên *cùng một model R3* đã làm điểm Composite dao động **`±2,77` điểm**, `HeatExact` dao động **`±8,34` điểm** và `ColdScore` dao động **`±10,53` điểm**.
 2. **Bỏ phí 48% kho test cách ly:** Chỉ chấm `40/64` video Vault A và `20/52` video Vault B (`N=60`, sai số 95% CI lên tới **`±6,09` điểm**).
 3. **Công thức `brier_skill` sai chuẩn:** Viết `1 - BS` thay vì `1 - BS / BS_ref`, khiến một mô hình **đoán bừa đều `25/25/25/25`** tự nhận **`62,5%` CalScore** và **`49,60%` Composite** (chỉ kém R3 `2,71` điểm!).
@@ -296,7 +292,7 @@ Sau khi xem số liệu máy bench Eval v2, chủ dự án tự chọn ngẫu nh
 
 ---
 
-## 10. Sổ tay Bàn giao cho Hệ thống Tự cải tiến & các Agent về sau
+## 10. Sổ tay Bàn giao & Tích hợp Hệ thống Tự cải tiến
 
 ### 10.1 Trạng thái chốt hạ tại mốc `17/12/2026 00:20` (giờ VN)
 - **Huấn luyện & Tài nguyên Colab:** Hoàn tất `519/519` bước, phát hành mốc tốt nhất **`step 500` (`best_val = 2,7764`)**. Toàn bộ phiên Colab đã tắt sạch (`0,00 CU/giờ`, quỹ còn **`167,16 CU`**).

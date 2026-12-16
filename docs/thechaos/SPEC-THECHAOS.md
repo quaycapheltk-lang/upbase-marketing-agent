@@ -1,6 +1,6 @@
 # Quy chuẩn Dữ liệu & Chất lượng Mô hình TheChaos (v1.0)
 
-Tài liệu do **Doctor** ban hành để làm chuẩn mực chung cho cả quá trình gom kênh, kéo tài nguyên (lưu trên ổ rời `/run/media/tuankiet/DATA/TheChaos`), kiểm định bởi **Doctor - Data** (tuân thủ `/home/tuankiet/OpenBot/Shared/doctor-data-handbook.md`), và huấn luyện trên 3 model mục tiêu: **LFM3 1.7B**, **Qwen3.5-4B**, và **Qwen3.5-9B**.
+Tài liệu đặc tả chuẩn mực chung cho cả quá trình gom kênh, kéo tài nguyên (lưu trên ổ rời `/run/media/tuankiet/DATA/TheChaos`), kiểm định chất lượng 2 tầng, và huấn luyện trên 3 model mục tiêu: **LFM3 1.7B**, **Qwen3.5-4B**, và **Qwen3.5-9B**.
 
 ---
 
@@ -67,7 +67,7 @@ Tài liệu do **Doctor** ban hành để làm chuẩn mực chung cho cả quá
 ## 4. Ngân sách video & Khung huấn luyện cho 3 mẫu model
 
 ### Cần bao nhiêu video là vừa đẹp?
-- **Lô thử nghiệm kiểm định (Pilot ngay hôm nay):** 30 video từ 6 hệ sinh thái ưu tiên (5 video/hệ sinh thái, gồm video nhiều tương tác + video ít tương tác) -> khoảng **1.000 đến 1.500 bình luận thô** để **Doctor - Data** soi tay và chốt luật lọc.
+- **Lô thử nghiệm kiểm định (Pilot):** 30 video từ 6 hệ sinh thái ưu tiên (5 video/hệ sinh thái, gồm video nhiều tương tác + video ít tương tác) -> khoảng **1.000 đến 1.500 bình luận thô** để soi tay và chốt luật lọc.
 - **Đợt 1 (chạy kiểm chứng 3 model bản `v0.1`):** ~**600 đến 800 video** (mỗi nhóm 50 đến 70 video) -> khoảng **20.000 đến 30.000 mẫu sạch** (đủ để train nhanh thử trên cả 3 model LFM3 1.7B, Qwen 4B và Qwen 9B xem con nào "vào vai" nhất).
 - **Đợt đầy đủ (`v1.0`):** **2.500 đến 3.500 video** trên **100 đến 120 kênh** (trung bình **20 đến 30 video/kênh**: 12 đến 18 video tốt/tranh cãi + 5 đến 8 video trung bình + 3 đến 5 video flop/nguội) x **30 đến 45 bình luận sạch/video** -> **80.000 đến 120.000 mẫu huấn luyện sạch**.
 
@@ -87,7 +87,7 @@ Tài liệu do **Doctor** ban hành để làm chuẩn mực chung cho cả quá
   - `raw/<cluster>/<channel_id>/<video_id>.json`: bản gốc bất biến (~25 đến 60 KB/video).
   - `tmp_audio/`: chỉ chứa tạm luồng âm thanh nhẹ nhất khi thiếu phụ đề, **xóa ngay sau khi chạy Whisper**.
   - `logs/`: nhật ký kéo dữ liệu và điểm tiếp tục (resume checkpoint).
-- **Kho phối hợp với Doctor - Data:** `/home/tuankiet/OpenBot/Shared/thechaos/` (chứa `SPEC-THECHAOS.md`, `channels/`, `scripts/`, `pilot_raw/`, `reports/`).
+- **Kho làm việc & tài liệu:** `/home/tuankiet/OpenBot/Shared/thechaos/` (chứa `SPEC-THECHAOS.md`, `channels/`, `scripts/`, `pilot_raw/`, `reports/`).
 - **An toàn định dạng `vfat`:** Mọi tên thư mục/file chỉ dùng chữ không dấu, số, gạch ngang và gạch dưới (`[a-zA-Z0-9_-]`), không dùng symlink, không tạo file đơn lẻ vượt quá 3,5 GB (tách mảnh `.jsonl` theo lô 50.000 dòng nếu lớn).
 
 ---
@@ -109,11 +109,11 @@ Tài liệu do **Doctor** ban hành để làm chuẩn mực chung cho cả quá
 
 ---
 
-## 7. Cổng kiểm định bắt buộc bởi Doctor - Data
+## 7. Cổng kiểm định dữ liệu bắt buộc
 
-Mọi lô kéo về đều đi qua **Doctor - Data** theo `/home/tuankiet/OpenBot/Shared/doctor-data-handbook.md`:
+Mọi lô kéo về đều phải vượt qua bộ tiêu chí kiểm định sau:
 1. Lập **Provenance Card** cho tập nguồn YouTube (xác nhận 0% Gemini distillation, 100% Human-Primary).
 2. Kiểm tra tự động: chuẩn UTF-8 NFC, hợp lệ JSON, 0 trùng lặp (Exact + Near dedup), tỷ lệ rác bot, thống kê độ dài token cho cả 3 tokenizer (`LFM3 1.7B`, `Qwen3.5-4B`, `Qwen3.5-9B`), 0 rò rỉ giữa `train` và `val`/`test`.
 3. Soi tay trực tiếp tối thiểu 10% mẫu của lô thử (tối thiểu 20 video / 100 bình luận).
-4. Áp dụng **quy tắc dừng sớm**: tỷ lệ lỗi > 25% thì dừng kéo diện rộng, báo Doctor chỉnh script ngay.
+4. Áp dụng **quy tắc dừng sớm**: tỷ lệ lỗi > 25% thì dừng kéo diện rộng và chỉnh lại script ngay.
 5. Xuất **Phiếu Bàn Giao Dữ Liệu** trước khi đưa vào huấn luyện.
