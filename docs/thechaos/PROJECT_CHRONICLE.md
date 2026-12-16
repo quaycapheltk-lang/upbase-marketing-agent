@@ -1,7 +1,6 @@
-# Hồ sơ Đồ án TheChaos (Project Chronicle & Agent Handoff Monograph)
+# Hồ sơ Đồ án TheChaos (Project Chronicle & Technical Report)
 
-> **Dành cho chủ dự án và mọi model / agent làm việc tiếp theo:**  
-> Nếu bạn mới được kéo vào thư mục `/home/tuankiet/OpenBot/Shared/thechaos/` và tự hỏi *"đống script, 5 phiên bản JSONL, 2 bộ đánh giá, mấy cục adapter này rốt cuộc là cái gì và vì sao nó ra nông nỗi này?"* — hãy đọc hết tài liệu này trước khi sửa một dòng code nào. Mọi mốc thời gian, quyết định kiến trúc, giả định, thất bại, bản vá và con số bên dưới đều được đối chiếu trực tiếp từ log gốc và tệp JSON trong kho.
+> Tài liệu tổng hợp toàn bộ quá trình thiết kế, thu thập và kiểm định dữ liệu, xây dựng bộ đánh giá, huấn luyện và thử nghiệm thực tế cho **TheChaos — Mô hình "khí quyển" (Atmosphere Model)**. Mọi mốc thời gian, quyết định kiến trúc và số liệu bên dưới đều được đối chiếu trực tiếp từ log huấn luyện và tệp báo cáo JSON của dự án.
 
 - **Tên dự án:** **TheChaos** — **Mô hình "khí quyển" (Atmosphere Model)** dự đoán khí quyển phản ứng và thái độ tự nhiên của cộng đồng người xem YouTube Việt Nam trước khi đăng nội dung
 - **Chủ dự án:** Tuấn Kiệt
@@ -285,7 +284,7 @@ Sau khi xem số liệu máy bench Eval v2, chủ dự án tự chọn ngẫu nh
 
 | # | Vấp ngã / Sự cố gặp phải | Nguyên nhân gốc | Cách đã khắc phục | Bài học cho các model sau |
 | :---: | :--- | :--- | :--- | :--- |
-| **1** | **Kênh tắt bình luận bị tưởng là video nguội** (Lô 20 video, VTV24 `4/4` video = 0 cmt) | Chỉ nhìn `comment_count == 0` mà không kiểm tra cờ bật/tắt bình luận. | Lọc loại video khóa bình luận trước khi gắn nhãn `[KHONG_PHAN_HOI]`. | Luôn phân biệt *"không ai thèm nói"* với *"chủ kênh khóa mồm"*. |
+| **1** | **Kênh tắt bình luận bị tưởng là video nguội** (Lô 20 video, VTV24 `4/4` video = 0 cmt) | Chỉ nhìn `comment_count == 0` mà không kiểm tra cờ bật/tắt bình luận. | Lọc loại video khóa bình luận trước khi gắn nhãn `[KHONG_PHAN_HOI]`. | Luôn phân biệt *"không có người bình luận"* với *"chủ kênh tắt bình luận"*. |
 | **2** | **98,7% mẫu Pilot bị lặp phụ đề VTT cuộn** (`dup5 > 0,2`) + Whisper `medium` nghe sai nặng | Phụ đề tự động YouTube lặp chồng từng cụm từ khi cuộn dòng; `yt-dlp` giữ nguyên HTML `&gt;&gt;` và tag `[âm nhạc]`. | Viết thuật toán gộp đuôi–đầu lũy tích, giải mã `html.unescape`, xóa audio cue, chặn chồng cửa sổ `±45s` với hook, bỏ hẳn file Whisper chất lượng thấp. | Kiểm định `dup5` tự động trước khi tin bất kỳ transcript VTT nào. |
 | **3** | **Mẫu 2 (`R2`) dính lỗi shortcut thẻ `[MỞ ĐẦU]` làm Vault C tụt xuống `33,3%`** | Train cắt `430` từ kèm thẻ `[MỞ ĐẦU]/[ĐOẠN GIỮA]/[ĐOẠN KẾT]`, nhưng bài đo cắt `340` từ và kịch bản ngắn Vault C không có thẻ `[MỞ ĐẦU]`, nên model hễ không thấy thẻ là phán `nguoi`. | Đồng bộ cứng `--max-words 380` ở cả train lẫn eval, xóa toàn bộ thẻ cấu trúc giả, thay bằng dấu ngắt tự nhiên `...`. | Pipeline tiền xử lý giữa train và eval phải dùng chung 1 hàm và 1 quy ước tuyệt đối. |
 | **4** | **Mẫu 1 sụp nhãn + Mẫu 2 bị `header_weight=3.0` + `3x upsample` đẩy lệch `nguoi`** | Tập 1.600 mẫu quá nhỏ và nhãn chưa cân bằng; sang R2 lại chỉnh tạ quá tay (`header_weight=3.0` cộng hưởng `3x` lặp nhân tạo). | Sang R3 (`v4`): bỏ lặp nhân tạo (`0%`), hạ `header_weight=1.5`, bật `sample_balanced_loss=True` + `label_smoothing=0.05`. | Không bao giờ vừa upsample dữ liệu vừa nhân nặng trọng số loss cùng lúc mà không kiểm tra phân bố dự đoán. |
