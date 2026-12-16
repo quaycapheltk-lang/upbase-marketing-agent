@@ -10,13 +10,13 @@ Model này **không** phải mô hình "chỉ báo" cứng nhắc hay chuyên gi
 
 ```mermaid
 flowchart LR
-    A["Kịch bản / Phụ đề đầu vào"] --> B["TheChaos Qwen3.5-9B v5"]
-    B --> C["Nhánh 1: Log-prob Sensor (1 lượt forward)"]
-    B --> D["Nhánh 2: Rollout Sensor (K = 10..20 lượt sinh)"]
-    C --> E["p_heat (nguoi/thuong/tranh_cai/viral) + entropy"]
-    D --> F["Tỷ lệ im lặng + chuỗi rep (↳) + phổ thái độ"]
-    E --> G["Tầng Decision Model / Chấm A-B kịch bản"]
-    F --> G
+    A["Biến thể kịch bản A / B\n(từ Planner theo chiến lược)"] --> B["Mô hình 'Khí quyển'\n(TheChaos Qwen3.5-9B v5)"]
+    B --> C["Nhánh 1: Log-prob (p_heat + entropy)"]
+    B --> D["Nhánh 2: Rollout (K = 10..20 phổ thái độ)"]
+    C --> G["Tạo điểm so sánh A/B liên tục\ntheo hướng chiến lược"]
+    D --> G
+    G -- "Sửa & sinh biến thể tiếp" --> A
+    G -- "Chốt kịch bản thắng cuộc" --> H["Dựng hình / Hàng đợi duyệt"]
 ```
 
 - **Phần đáng tin để đưa vào Decision Model:** Phân phối xác suất mức nhiệt (`p_heat`), độ phân vân (`heat_entropy_bits`), tỷ lệ im lặng (`[KHONG_PHAN_HOI]`), tỷ lệ tạo chuỗi đáp lời (`↳`), và phân bố thái độ qua `K` lượt sinh.
